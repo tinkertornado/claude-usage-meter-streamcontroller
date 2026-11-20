@@ -36,4 +36,4 @@ fi
 ln -sfn "$SRC_DIR" "$DEST"
 echo "Linked $SRC_DIR"
 echo "    -> $DEST"
-echo "Restart StreamController, then add the 'Claude Session/Weekly (Official)' actions to a key."
+echo "Restart StreamController, then add the Claude Session / Weekly / Both (Official) actions to keys."

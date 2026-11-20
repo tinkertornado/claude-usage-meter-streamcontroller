@@ -197,13 +197,15 @@ sequenceDiagram
 
 **Error handling:**
 
-- HTTP **429** or a network failure: keep showing the last good value.
-- HTTP **401/403**, or `expiresAt` in the past: show *Run claude*.
+- HTTP **429**: back off (60 s, doubling up to 10 min) and keep showing the last good value. If there's no reading yet, the key shows the orange `WAIT` / *retrying* screen.
+- Network failure: keep showing the last good value.
+- HTTP **401/403**, or `expiresAt` in the past: the key turns red with `LOGIN` / *run claude*.
+- Any other failure with nothing to fall back on: the key turns red with `ERROR` / *API failed*.
 
 > [!NOTE]
 > The plugin **never refreshes the OAuth token itself**. Refreshing would rotate the refresh token Claude Code depends on and could log Claude Code out. Claude Code renews the token whenever you use it.
 
-**Privacy:** the token is read locally and sent only to `api.anthropic.com`. Nothing is logged, stored, or sent anywhere else.
+**Privacy:** the token is read locally and sent only to `api.anthropic.com`. It is never logged, stored, or sent anywhere else. The last good reading (usage percentages and reset times only, no token) is saved to `~/.cache/claude-usage-official/last.json` so keys can show it after a restart.
 
 ## Troubleshooting
 
@@ -268,7 +270,7 @@ print("session", d["five_hour"]); print("weekly", d["seven_day"])'
 ## Caveats
 
 > [!WARNING]
-> `/api/oauth/usage` is **not a documented public API**. Anthropic can change or remove it at any time. If that happens, the keys show *API error* until the plugin is updated.
+> `/api/oauth/usage` is **not a documented public API**. Anthropic can change or remove it at any time. If that happens, the keys turn red with `ERROR` / *API failed* until the plugin is updated.
 
 - The weekly key shows the overall 7-day limit. Model-specific weekly limits (`seven_day_opus`, `seven_day_sonnet`) appear in the response for some accounts but aren't displayed. To add one, subclass `UsageWindowAction` with a different `WINDOW_KEY` (see below).
 
@@ -276,7 +278,7 @@ print("session", d["five_hour"]); print("weekly", d["seven_day"])'
 
 ```
 .
-├── main.py                       # plugin registration (two actions)
+├── main.py                       # plugin registration (three actions)
 ├── manifest.json, about.json     # StreamController metadata
 ├── actions/
 │   ├── _shared.py                # API client + shared cache, ring renderer, helpers

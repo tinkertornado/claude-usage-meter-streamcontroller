@@ -7,7 +7,7 @@
     "credits": {},
     "comments": {
         "authorship": "This fork was written by Claude, Anthropic's AI model, via Claude Code - not by the repository owner, who requested and published it.",
-        "fork": "Fork of https://github.com/ENjxzlt/Claude-Code-Usage-Streamcontroller (GPL-3.0), switched from ccusage estimates to Anthropic's official usage endpoint."
+        "fork": "Fork of https://github.com/ENjxzlt/Claude-Code-Usage-Streamcontroller (GPL-3.0). Uses Anthropic's official usage endpoint instead of ccusage estimates, and adds a dual-ring key and redesigned status screens."
     },
     "copyright": "ENjxzlt (original plugin); modifications written by Claude (Anthropic AI model) - GPL-3.0",
     "support": "https://github.com/tinkertornado/claude-usage-official-streamcontroller/issues",
