@@ -1,0 +1,21 @@
+{
+    "version": "2.0.0",
+    "thumbnail": "store/Thumbnail.png",
+    "id": "dev_local_ClaudeOfficialUsage",
+    "name": "Claude Usage (Official)",
+    "github": "https://github.com/tinkertornado/claude-usage-official-streamcontroller",
+    "descriptions": {
+        "en_US": "Shows your Claude 5-hour session and weekly limits on a key, using the same official numbers as Claude Code's /usage screen."
+    },
+    "short-descriptions": {
+        "en_US": "Official Claude usage limits"
+    },
+    "tags": [
+        "Utility",
+        "Productivity"
+    ],
+    "minimum-app-version": "1.5.0",
+    "app-version": "1.5.0-beta",
+    "description": "Shows your Claude 5-hour session and weekly limits on a key, using the same official numbers as Claude Code's /usage screen.",
+    "short-description": "Official Claude usage limits"
+}

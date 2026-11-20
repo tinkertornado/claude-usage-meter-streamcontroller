@@ -1,0 +1,15 @@
+{
+    "plugin.name": "Claude Nutzung (Offiziell)",
+    "actions.claude-usage.name": "Claude Sitzung (Offiziell)",
+    "actions.claude-weekly-usage.name": "Claude Woche (Offiziell)",
+    "claude-usage.refresh.title": "Aktualisierungsintervall (Sekunden, min. 30)",
+    "claude-usage.label.top": "Claude",
+    "claude-usage.label.loading": "…",
+    "claude-usage.label.no-block": "Keine Nutzung",
+    "claude-usage.label.error": "API-Fehler",
+    "claude-usage.label.time-left": "{time} übrig",
+    "claude-weekly.label.top": "Claude Woche",
+    "claude-weekly.label.no-data": "Keine Daten diese Woche",
+    "claude-weekly.label.error": "API-Fehler",
+    "claude-usage.label.auth": "claude starten"
+}
