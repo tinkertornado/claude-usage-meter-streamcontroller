@@ -61,7 +61,7 @@ The upstream plugin *estimates* usage with [`ccusage`](https://github.com/ryoppi
 - ⏱️ **Three key styles:** the **5-hour session** limit and the **weekly** limit on separate keys, each with a live countdown to reset, or **both on one key** as concentric rings.
 - 🟢🟠🔴 **Color-coded ring:** green below 70%, orange from 70%, rust from 90%, plus an outer ring past 100%.
 - 🔁 **Light on the API.** All keys share one cached request, and a manual refresh (key press) is throttled.
-- 🛟 **Handles failures quietly.** If the network drops or the API rate-limits, the key keeps the last good value. If the login has expired, it tells you to run `claude`.
+- 🛟 **Handles failures quietly.** If the network drops or the API rate-limits, the key keeps the last good value (saved to disk, so it survives restarts) and backs off from 60 s up to 10 min. If the login has expired, it tells you to run `claude`.
 - 🔒 **Never touches your login.** It only reads the token Claude Code already stored. It never refreshes, stores, or sends it anywhere except `api.anthropic.com`.
 - 📦 **No extra dependencies.** No Node.js and no `ccusage`. Pillow already ships with StreamController.
 
@@ -151,9 +151,9 @@ The old `command`, `token_limit`, `start_of_week` and `show_cost` settings are i
 
 <img src="docs/dual-preview.png" alt="Dual-ring keys at different usage levels" width="720">
 
-The outer, thicker ring is the 5-hour session and the inner ring is the week. The center shows the session percentage, the time until the session resets, and `wk NN%` with a dot in the weekly ring's color. Each ring is colored by its own status. `–` / *idle* means there's no active session. A thin outer halo appears when the session goes past 100%. The text is drawn into the key image with the bundled Noto Sans font, so it looks the same on every system.
+The outer, thicker ring is the 5-hour session and the inner ring is the week. **Press the key to switch** between the session view (`5 HR`) and the week view (`WEEK`). Each view shows that limit's percentage and time until reset in large text, and dims the other ring so it's clear which one the numbers belong to. The choice is saved per key. Each ring is colored by its own status. `–` / *idle* means no active session, and a thin outer halo appears when the session goes past 100%. The text is drawn into the key image with the bundled Noto Sans font, so it looks the same on every system.
 
-**Press a key** to refresh right away. Results are cached for 10 seconds, so pressing repeatedly won't flood the API.
+On the single-limit keys, **press a key** to refresh right away (the both-on-one-key style uses the press to switch views instead). Results are cached for 10 seconds, so pressing repeatedly won't flood the API.
 
 ## Settings
 
