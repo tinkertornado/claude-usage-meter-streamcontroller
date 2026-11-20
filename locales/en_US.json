@@ -14,5 +14,8 @@
     "claude-usage.label.auth": "Run claude",
     "actions.claude-dual-usage.name": "Claude Usage, Both (Official)",
     "claude-dual.label.top": "Claude",
-    "claude-dual.label.idle": "idle"
+    "claude-dual.label.idle": "idle",
+    "claude-dual.label.session": "5 HR",
+    "claude-dual.label.week": "WEEK",
+    "claude-usage.label.ratelimited": "Retrying…"
 }

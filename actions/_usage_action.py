@@ -104,7 +104,9 @@ class UsageWindowAction(ActionBase):
         try:
             window = shared.fetch_official_usage(max_age=max_age).get(self.WINDOW_KEY) or {}
         except shared.AuthExpired as e:
-            error, auth = str(e), True
+            error, auth = str(e), "auth"
+        except shared.RateLimited as e:
+            error, auth = str(e), "rate"
         except Exception as e:  # noqa: BLE001 - surface any failure on the key
             error = str(e)
         GLib.idle_add(self._render, window, error, auth)
@@ -115,8 +117,16 @@ class UsageWindowAction(ActionBase):
 
     def _render(self, window, error, auth):
         if error is not None:
-            log.error(f"[{self.LOG_NAME}] {error}")
             shared.set_static_icon(self)
+            if auth == "rate":
+                # Nothing cached yet and the API asked us to slow down: not an
+                # error worth alarming about, it retries on its own.
+                log.warning(f"[{self.LOG_NAME}] {error}")
+                self.set_center_label(text="…", font_size=22, **shared.LABEL_OUTLINE)
+                self.set_bottom_label(text=self.tr("claude-usage.label.ratelimited"), font_size=10, **shared.LABEL_OUTLINE)
+                self.set_background_color(shared.COLOR_NONE)
+                return False
+            log.error(f"[{self.LOG_NAME}] {error}")
             self.set_center_label(text="!", font_size=22, **shared.LABEL_OUTLINE)
             label = self.tr("claude-usage.label.auth") if auth else self.tr("claude-usage.label.error")
             self.set_bottom_label(text=label, font_size=10, **shared.LABEL_OUTLINE)

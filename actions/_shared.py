@@ -118,10 +118,25 @@ def status_rgb(percent: float) -> tuple:
     return CLAUDE_GREEN
 
 
-def render_dual_ring(session_pct, session_caption: str, week_pct) -> "Image.Image":
+def _dim(color: tuple, amount: float = 0.62) -> tuple:
+    """Blend a color toward the ring track so an unfocused ring recedes."""
+    return tuple(int(color[i] + (DUAL_TRACK[i] - color[i]) * amount) for i in range(3))
+
+
+def _fit_font(draw, text: str, name: str, size: int, max_width: float):
+    font = _font(name, size)
+    while size > 8 and draw.textlength(text, font=font) > max_width:
+        size -= 4
+        font = _font(name, size)
+    return font
+
+
+def render_dual_ring(session_pct, week_pct, focus: str, label: str, caption: str) -> "Image.Image":
     """
-    Outer ring = 5-hour session, inner ring = weekly. Center shows the session
-    percentage, the session caption (time left), and the weekly percentage.
+    Outer ring = 5-hour session, inner ring = weekly. `focus` is "session" or
+    "week": the focused ring is drawn at full color, the other one dimmed, and
+    the center shows only the focused limit - a short label, a big percentage
+    and a large caption (time until reset) - so it stays readable on 96 px keys.
     Pass None for a percentage that isn't available; its ring stays empty.
     """
     n = RING_CANVAS
@@ -137,29 +152,29 @@ def render_dual_ring(session_pct, session_caption: str, week_pct) -> "Image.Imag
     m_in = m_out + w_out + int(n * 0.03)
     s = session_pct if session_pct is not None else 0
     wk = week_pct if week_pct is not None else 0
-    _ring(d, [m_out, m_out, n - m_out, n - m_out], s, status_rgb(s), w_out)
-    _ring(d, [m_in, m_in, n - m_in, n - m_in], wk, status_rgb(wk), w_in)
-    if s > 100:  # over the limit: thin rust halo on the outside
+    session_focus = focus != "week"
+    s_color = status_rgb(s) if session_focus else _dim(status_rgb(s))
+    w_color = status_rgb(wk) if not session_focus else _dim(status_rgb(wk))
+    _ring(d, [m_out, m_out, n - m_out, n - m_out], s, s_color, w_out)
+    _ring(d, [m_in, m_in, n - m_in, n - m_in], wk, w_color, w_in)
+    if s > 100:  # session over the limit: thin rust halo on the outside
         d.ellipse([6, 6, n - 6, n - 6], outline=CLAUDE_RUST_DARK, width=12)
 
+    pct = session_pct if session_focus else week_pct
+    color = status_rgb(s if session_focus else wk)
+    inner = n - 2 * (m_in + w_in) - n * 0.06   # usable width inside the inner ring
     cx = n / 2
-    big = _font("NotoSans-Bold.ttf", int(n * 0.215))
-    small = _font("NotoSans-Medium.ttf", int(n * 0.088))
-    small_bold = _font("NotoSans-Bold.ttf", int(n * 0.088))
 
-    session_text = f"{round(session_pct)}%" if session_pct is not None else "–"
-    d.text((cx, n * 0.43), session_text, font=big, fill=CLAUDE_CREAM, anchor="mm")
-    if session_caption:
-        d.text((cx, n * 0.585), session_caption, font=small, fill=DUAL_MUTED, anchor="mm")
+    label_font = _fit_font(d, label, "NotoSans-Bold.ttf", int(n * 0.105), inner * 0.8)
+    d.text((cx, n * 0.335), label, font=label_font, fill=color, anchor="mm")
 
-    week_text = f"wk {round(week_pct)}%" if week_pct is not None else "wk –"
-    dot = n * 0.026
-    tw = d.textlength(week_text, font=small_bold)
-    gap = n * 0.018
-    x0 = cx - (dot * 2 + gap + tw) / 2
-    y = n * 0.69
-    d.ellipse([x0, y - dot, x0 + dot * 2, y + dot], fill=status_rgb(wk))
-    d.text((x0 + dot * 2 + gap, y), week_text, font=small_bold, fill=CLAUDE_CREAM, anchor="lm")
+    pct_text = f"{round(pct)}%" if pct is not None else "–"
+    pct_font = _fit_font(d, pct_text, "NotoSans-Bold.ttf", int(n * 0.25), inner)
+    d.text((cx, n * 0.50), pct_text, font=pct_font, fill=CLAUDE_CREAM, anchor="mm")
+
+    if caption:
+        cap_font = _fit_font(d, caption, "NotoSans-Bold.ttf", int(n * 0.135), inner * 0.92)
+        d.text((cx, n * 0.665), caption, font=cap_font, fill=CLAUDE_LIGHT_GRAY, anchor="mm")
 
     return img.resize((RING_OUTPUT, RING_OUTPUT), Image.LANCZOS).convert("RGBA")
 
@@ -201,14 +216,26 @@ USAGE_URL = "https://api.anthropic.com/api/oauth/usage"
 CREDENTIALS_PATH = os.path.expanduser("~/.claude/.credentials.json")
 USAGE_CACHE_SECONDS = 50
 MIN_API_REFRESH_SECONDS = 30
+BACKOFF_START_SECONDS = 60
+BACKOFF_MAX_SECONDS = 600
+# Last good response, so a restart (or a rate-limited start) shows real numbers
+# straight away instead of an error. Contains usage percentages only - no token.
+DISK_CACHE_PATH = os.path.join(
+    os.environ.get("XDG_CACHE_HOME") or os.path.expanduser("~/.cache"),
+    "claude-usage-official", "last.json",
+)
 
 
 class AuthExpired(RuntimeError):
     pass
 
 
+class RateLimited(RuntimeError):
+    pass
+
+
 _usage_lock = threading.Lock()
-_usage_cache = {"time": 0.0, "data": None}
+_usage_cache = {"time": 0.0, "data": None, "backoff_until": 0.0, "backoff": 0.0}
 
 
 def _read_access_token() -> str:
@@ -228,19 +255,64 @@ def _read_access_token() -> str:
     return token
 
 
+def _load_disk_cache():
+    try:
+        with open(DISK_CACHE_PATH) as f:
+            return json.load(f).get("data")
+    except (OSError, ValueError):
+        return None
+
+
+def _save_disk_cache(data: dict) -> None:
+    import time
+
+    try:
+        os.makedirs(os.path.dirname(DISK_CACHE_PATH), exist_ok=True)
+        tmp = DISK_CACHE_PATH + ".tmp"
+        with open(tmp, "w") as f:
+            json.dump({"fetched_at": time.time(), "data": data}, f)
+        os.replace(tmp, DISK_CACHE_PATH)
+    except OSError:
+        pass  # the disk cache is a nicety; never fail a refresh over it
+
+
+def _without_expired_windows(data: dict) -> dict:
+    """In an old response, a window whose reset time has passed no longer
+    reflects reality - its usage has reset - so show it as empty."""
+    out = dict(data)
+    for key in ("five_hour", "seven_day"):
+        window = out.get(key)
+        if isinstance(window, dict):
+            left = seconds_until(window.get("resets_at"))
+            if left is not None and left <= 0:
+                out[key] = {**window, "utilization": None, "resets_at": None}
+    return out
+
+
 def fetch_official_usage(max_age: float = USAGE_CACHE_SECONDS) -> dict:
     """
     Returns the parsed /api/oauth/usage response. Results are cached and shared
-    between all keys so several keys don't multiply the request rate.
+    between all keys so several keys don't multiply the request rate. On HTTP
+    429 the plugin backs off (60 s doubling to 10 min) and keeps showing the
+    last good value, from memory or from the on-disk cache.
     """
     import time
     import urllib.error
     import urllib.request
 
     with _usage_lock:
+        now = time.monotonic()
+        if _usage_cache["data"] is None:
+            disk = _load_disk_cache()
+            if disk is not None:
+                _usage_cache["data"] = disk  # time stays 0 -> still refetched below
         cached = _usage_cache["data"]
-        if cached is not None and time.monotonic() - _usage_cache["time"] < max_age:
-            return cached
+        if cached is not None and now - _usage_cache["time"] < max_age:
+            return _without_expired_windows(cached)
+        if now < _usage_cache["backoff_until"]:
+            if cached is not None:
+                return _without_expired_windows(cached)
+            raise RateLimited("usage API rate limited - backing off")
 
         request = urllib.request.Request(
             USAGE_URL,
@@ -257,16 +329,26 @@ def fetch_official_usage(max_age: float = USAGE_CACHE_SECONDS) -> dict:
         except urllib.error.HTTPError as e:
             if e.code in (401, 403):
                 raise AuthExpired(f"usage API HTTP {e.code} - run `claude` to re-authenticate")
-            if e.code == 429 and cached is not None:
-                return cached  # rate limited: keep showing the last good value
+            if e.code == 429:
+                try:
+                    retry_after = float(e.headers.get("Retry-After") or 0)
+                except ValueError:
+                    retry_after = 0
+                backoff = min(max(_usage_cache["backoff"] * 2, BACKOFF_START_SECONDS, retry_after),
+                              BACKOFF_MAX_SECONDS)
+                _usage_cache["backoff"] = backoff
+                _usage_cache["backoff_until"] = now + backoff
+                if cached is not None:
+                    return _without_expired_windows(cached)
+                raise RateLimited(f"usage API rate limited - retrying in {int(backoff)}s")
             raise RuntimeError(f"usage API HTTP {e.code}")
         except urllib.error.URLError as e:
             if cached is not None:
-                return cached  # offline blip: keep showing the last good value
+                return _without_expired_windows(cached)  # offline blip
             raise RuntimeError(f"usage API unreachable: {e.reason}")
 
-        _usage_cache["data"] = data
-        _usage_cache["time"] = time.monotonic()
+        _usage_cache.update(data=data, time=now, backoff=0.0, backoff_until=0.0)
+        _save_disk_cache(data)
         return data
 
 
