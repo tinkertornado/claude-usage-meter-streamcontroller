@@ -1,9 +1,13 @@
 """
 Claude Usage (Official) - StreamController plugin
 
-Local fork of ENjxzlt's Claude Usage plugin (GPL-3.0). Shows the 5-hour session
-and weekly limits as progress rings using Anthropic's official usage endpoint
-(the same numbers as Claude Code's /usage screen) instead of ccusage estimates.
+Written by Claude (Anthropic's AI model, via Claude Code), not by the owner of
+the repository it is published in. Fork of ENjxzlt's Claude Usage plugin
+(https://github.com/ENjxzlt/Claude-Code-Usage-Streamcontroller, GPL-3.0).
+
+Shows the 5-hour session and weekly limits as progress rings using Anthropic's
+official usage endpoint (the same numbers as Claude Code's /usage screen)
+instead of ccusage estimates. See README.md.
 """
 
 from src.backend.PluginManager.PluginBase import PluginBase

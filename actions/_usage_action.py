@@ -1,4 +1,5 @@
 """
+Written by Claude (Anthropic AI model) as part of the Claude Usage (Official) fork.
 Common base for the session (5-hour) and weekly keys. Both read the official
 utilization numbers from Anthropic's usage endpoint (see _shared.fetch_official_usage),
 so the percentage and reset time match Claude Code's /usage screen exactly.

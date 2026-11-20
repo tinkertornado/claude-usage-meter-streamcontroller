@@ -1,6 +1,6 @@
 # Changelog
 
-## 2.0.0 (local fork)
+## 2.0.0 (fork, written by Claude)
 - Both keys now read Anthropic's official usage endpoint (same as `/usage`) instead of estimating from ccusage token counts.
 - Reset times come from the API; removed the token-limit, ccusage command, start-of-week and cost settings.
 - Shows "Run claude" when Claude Code's login has expired.

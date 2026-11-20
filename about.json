@@ -1,14 +1,15 @@
 {
-    "author": "Local fork of ENjxzlt's Claude Usage",
+    "author": "Claude (Anthropic AI), forked from ENjxzlt's Claude Usage",
     "release-notes": {
         "path": "CHANGELOG.md",
         "version": "2.0.0"
     },
     "credits": {},
     "comments": {
+        "authorship": "This fork was written by Claude, Anthropic's AI model, via Claude Code - not by the repository owner, who requested and published it.",
         "fork": "Fork of https://github.com/ENjxzlt/Claude-Code-Usage-Streamcontroller (GPL-3.0), switched from ccusage estimates to Anthropic's official usage endpoint."
     },
-    "copyright": "ENjxzlt",
-    "support": "https://github.com/ENjxzlt/Claude-Code-Usage-Streamcontroller/issues",
+    "copyright": "ENjxzlt (original plugin); modifications written by Claude (Anthropic AI model) - GPL-3.0",
+    "support": "https://github.com/tinkertornado/claude-usage-official-streamcontroller/issues",
     "acknowledgements": {}
 }
