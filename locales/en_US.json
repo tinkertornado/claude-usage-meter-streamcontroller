@@ -11,5 +11,8 @@
     "claude-weekly.label.top": "Claude Week",
     "claude-weekly.label.no-data": "No data this week",
     "claude-weekly.label.error": "API error",
-    "claude-usage.label.auth": "Run claude"
+    "claude-usage.label.auth": "Run claude",
+    "actions.claude-dual-usage.name": "Claude Usage, Both (Official)",
+    "claude-dual.label.top": "Claude",
+    "claude-dual.label.idle": "idle"
 }

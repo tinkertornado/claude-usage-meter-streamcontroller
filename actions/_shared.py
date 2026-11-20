@@ -67,6 +67,103 @@ def render_ring_image(percent: float, color) -> "Image.Image":
     return img.resize((RING_OUTPUT, RING_OUTPUT), Image.LANCZOS)
 
 
+# --------------------------------------------------------------------------- #
+# Dual ring (session outer, week inner) - a self-contained key face with its
+# own text, laid out to stay readable on 96 px Stream Deck Neo keys.
+# --------------------------------------------------------------------------- #
+
+FONT_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "assets", "fonts")
+DUAL_BG_TOP = (34, 33, 31)
+DUAL_BG_BOTTOM = (12, 12, 11)
+DUAL_TRACK = (54, 53, 50)
+DUAL_MUTED = (184, 180, 168)
+_font_cache: dict = {}
+
+
+def _font(name: str, size: int):
+    from PIL import ImageFont
+
+    key = (name, size)
+    if key not in _font_cache:
+        try:
+            _font_cache[key] = ImageFont.truetype(os.path.join(FONT_DIR, name), size)
+        except OSError:
+            _font_cache[key] = ImageFont.load_default(size)
+    return _font_cache[key]
+
+
+def _ring(draw, box, percent, color, width):
+    """Track + progress arc with rounded ends, clockwise from 12 o'clock."""
+    import math
+
+    draw.arc(box, 0, 360, fill=DUAL_TRACK, width=width)
+    sweep = max(0.0, min(float(percent), 100.0)) * 3.6
+    if sweep < 0.5:
+        return
+    end = -90 + sweep
+    draw.arc(box, -90, end, fill=color, width=width)
+    cx, cy = (box[0] + box[2]) / 2, (box[1] + box[3]) / 2
+    r = (box[2] - box[0]) / 2 - width / 2
+    for a in (-90, end):
+        x = cx + r * math.cos(math.radians(a))
+        y = cy + r * math.sin(math.radians(a))
+        draw.ellipse([x - width / 2, y - width / 2, x + width / 2, y + width / 2], fill=color)
+
+
+def status_rgb(percent: float) -> tuple:
+    if percent >= 90:
+        return CLAUDE_RUST
+    if percent >= 70:
+        return CLAUDE_ORANGE
+    return CLAUDE_GREEN
+
+
+def render_dual_ring(session_pct, session_caption: str, week_pct) -> "Image.Image":
+    """
+    Outer ring = 5-hour session, inner ring = weekly. Center shows the session
+    percentage, the session caption (time left), and the weekly percentage.
+    Pass None for a percentage that isn't available; its ring stays empty.
+    """
+    n = RING_CANVAS
+    img = Image.new("RGB", (n, n))
+    d = ImageDraw.Draw(img)
+    for y in range(0, n, 2):
+        t = y / n
+        c = tuple(int(DUAL_BG_TOP[i] + (DUAL_BG_BOTTOM[i] - DUAL_BG_TOP[i]) * t) for i in range(3))
+        d.rectangle([0, y, n, y + 1], fill=c)
+
+    w_out, w_in = int(n * 0.075), int(n * 0.05)
+    m_out = int(n * 0.045)
+    m_in = m_out + w_out + int(n * 0.03)
+    s = session_pct if session_pct is not None else 0
+    wk = week_pct if week_pct is not None else 0
+    _ring(d, [m_out, m_out, n - m_out, n - m_out], s, status_rgb(s), w_out)
+    _ring(d, [m_in, m_in, n - m_in, n - m_in], wk, status_rgb(wk), w_in)
+    if s > 100:  # over the limit: thin rust halo on the outside
+        d.ellipse([6, 6, n - 6, n - 6], outline=CLAUDE_RUST_DARK, width=12)
+
+    cx = n / 2
+    big = _font("NotoSans-Bold.ttf", int(n * 0.215))
+    small = _font("NotoSans-Medium.ttf", int(n * 0.088))
+    small_bold = _font("NotoSans-Bold.ttf", int(n * 0.088))
+
+    session_text = f"{round(session_pct)}%" if session_pct is not None else "–"
+    d.text((cx, n * 0.43), session_text, font=big, fill=CLAUDE_CREAM, anchor="mm")
+    if session_caption:
+        d.text((cx, n * 0.585), session_caption, font=small, fill=DUAL_MUTED, anchor="mm")
+
+    week_text = f"wk {round(week_pct)}%" if week_pct is not None else "wk –"
+    dot = n * 0.026
+    tw = d.textlength(week_text, font=small_bold)
+    gap = n * 0.018
+    x0 = cx - (dot * 2 + gap + tw) / 2
+    y = n * 0.69
+    d.ellipse([x0, y - dot, x0 + dot * 2, y + dot], fill=status_rgb(wk))
+    d.text((x0 + dot * 2 + gap, y), week_text, font=small_bold, fill=CLAUDE_CREAM, anchor="lm")
+
+    return img.resize((RING_OUTPUT, RING_OUTPUT), Image.LANCZOS).convert("RGBA")
+
+
 def humanize_seconds(seconds: float) -> str:
     seconds = max(0, int(seconds))
     days, remainder = divmod(seconds, 86400)

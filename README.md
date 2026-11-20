@@ -58,7 +58,7 @@ The upstream plugin *estimates* usage with [`ccusage`](https://github.com/ryoppi
 ## Features
 
 - 🎯 **Official numbers.** Same source as Claude Code's `/usage` and claude.ai → *Settings → Usage*.
-- ⏱️ **Two keys:** the **5-hour session** limit and the **weekly** limit, each with a live countdown to reset.
+- ⏱️ **Three key styles:** the **5-hour session** limit and the **weekly** limit on separate keys, each with a live countdown to reset, or **both on one key** as concentric rings.
 - 🟢🟠🔴 **Color-coded ring:** green below 70%, orange from 70%, rust from 90%, plus an outer ring past 100%.
 - 🔁 **Light on the API.** All keys share one cached request, and a manual refresh (key press) is throttled.
 - 🛟 **Handles failures quietly.** If the network drops or the API rate-limits, the key keeps the last good value. If the login has expired, it tells you to run `claude`.
@@ -117,6 +117,7 @@ git clone https://github.com/tinkertornado/claude-usage-official-streamcontrolle
 2. In the action list, open **Claude Usage (Official)** and drag onto keys:
    - **Claude Session (Official)**: the 5-hour limit
    - **Claude Weekly (Official)**: the 7-day limit (all models)
+   - **Claude Usage, Both (Official)**: both limits on one key (outer ring = session, inner ring = week)
 
 This plugin isn't in the StreamController store, so store updates never overwrite it. It can also be installed alongside the upstream *Claude Usage* plugin, since the IDs and names differ.
 
@@ -145,6 +146,12 @@ The old `command`, `token_limit`, `start_of_week` and `show_cost` settings are i
 | `0%` · *No usage yet* | Nothing used in this window yet |
 | `!` · *Run claude* | Claude Code's login is missing or expired. See [Troubleshooting](#troubleshooting) |
 | `!` · *API error* | The request failed for another reason. Details are in StreamController's log |
+
+### Both-on-one-key style
+
+<img src="docs/dual-preview.png" alt="Dual-ring keys at different usage levels" width="720">
+
+The outer, thicker ring is the 5-hour session and the inner ring is the week. The center shows the session percentage, the time until the session resets, and `wk NN%` with a dot in the weekly ring's color. Each ring is colored by its own status. `–` / *idle* means there's no active session. A thin outer halo appears when the session goes past 100%. The text is drawn into the key image with the bundled Noto Sans font, so it looks the same on every system.
 
 **Press a key** to refresh right away. Results are cached for 10 seconds, so pressing repeatedly won't flood the API.
 
@@ -267,9 +274,11 @@ print("session", d["five_hour"]); print("weekly", d["seven_day"])'
 │   ├── _shared.py                # API client + shared cache, ring renderer, helpers
 │   ├── _usage_action.py          # UsageWindowAction: refresh loop + key rendering
 │   ├── ClaudeUsage/              # session key  → WINDOW_KEY = "five_hour"
-│   └── ClaudeWeeklyUsage/        # weekly key   → WINDOW_KEY = "seven_day"
+│   ├── ClaudeWeeklyUsage/        # weekly key   → WINDOW_KEY = "seven_day"
+│   └── ClaudeDualUsage/          # both limits on one key (dual ring)
+├── assets/fonts/                 # Noto Sans Bold/Medium (SIL OFL 1.1, see OFL.txt)
 ├── locales/                      # en_US, de_DE
-├── docs/preview.png              # README image
+├── docs/                         # README images
 └── install.sh                    # symlink installer (Flatpak + native)
 ```
 
@@ -295,7 +304,7 @@ Then register it in `main.py` with another `ActionHolder`, the same way the two 
 
 ## License
 
-[GPL-3.0](LICENSE), the same as the upstream project.
+[GPL-3.0](LICENSE), the same as the upstream project. The bundled Noto Sans fonts are © The Noto Project Authors, licensed under the [SIL Open Font License 1.1](assets/fonts/OFL.txt).
 
 <div align="center">
 <sub>Original plugin by <a href="https://github.com/ENjxzlt">ENjxzlt</a> · Official-usage fork written by Claude (Anthropic)</sub>

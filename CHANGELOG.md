@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.1.0
+- New action **Claude Usage, Both (Official)**: session and weekly limits on one key as concentric rings, laid out for 96 px Stream Deck Neo keys.
+- Bundled Noto Sans (SIL OFL 1.1) so the key text renders the same everywhere.
+
 ## 2.0.0 (fork, written by Claude)
 - Both keys now read Anthropic's official usage endpoint (same as `/usage`) instead of estimating from ccusage token counts.
 - Reset times come from the API; removed the token-limit, ccusage command, start-of-week and cost settings.

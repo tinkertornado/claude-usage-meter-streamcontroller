@@ -24,6 +24,7 @@ from src.backend.PluginManager.ActionInputSupport import ActionInputSupport
 # plugin), silently breaking the import - and with it, the whole plugin.
 from .actions.ClaudeUsage.ClaudeUsage import ClaudeUsage
 from .actions.ClaudeWeeklyUsage.ClaudeWeeklyUsage import ClaudeWeeklyUsage
+from .actions.ClaudeDualUsage.ClaudeDualUsage import ClaudeDualUsage
 
 
 class ClaudeOfficialUsagePlugin(PluginBase):
@@ -60,9 +61,22 @@ class ClaudeOfficialUsagePlugin(PluginBase):
         )
         self.add_action_holder(self.claude_weekly_usage_holder)
 
+        self.claude_dual_usage_holder = ActionHolder(
+            plugin_base=self,
+            action_base=ClaudeDualUsage,
+            action_id_suffix="ClaudeDualUsage",
+            action_name=self.lm.get("actions.claude-dual-usage.name"),
+            action_support={
+                Input.Key: ActionInputSupport.SUPPORTED,
+                Input.Dial: ActionInputSupport.UNTESTED,
+                Input.Touchscreen: ActionInputSupport.UNTESTED,
+            },
+        )
+        self.add_action_holder(self.claude_dual_usage_holder)
+
         self.register(
             plugin_name=self.lm.get("plugin.name"),
             github_repo="https://github.com/tinkertornado/claude-usage-official-streamcontroller",
-            plugin_version="2.0.0",
+            plugin_version="2.1.0",
             app_version="1.5.0-beta",
         )
