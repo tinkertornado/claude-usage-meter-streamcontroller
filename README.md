@@ -144,8 +144,16 @@ The old `command`, `token_limit`, `start_of_week` and `show_cost` settings are i
 | **Ring + number** | Percent of the limit used |
 | **Bottom label** | Time until that limit resets, e.g. `1h 37m left`, `3d 10h left` |
 | `0%` · *No usage yet* | Nothing used in this window yet |
-| `!` · *Run claude* | Claude Code's login is missing or expired. See [Troubleshooting](#troubleshooting) |
-| `!` · *API error* | The request failed for another reason. Details are in StreamController's log |
+| Grey dashed ring · `CLAUDE` `•••` | Loading, right after StreamController starts |
+| Orange dashed ring · `WAIT` `•••` *retrying* | Rate limited before any reading was saved. It retries on its own |
+| **Whole key red** · `LOGIN` `!` *run claude* | Claude Code's login is missing or expired. See [Troubleshooting](#troubleshooting) |
+| **Whole key red** · `ERROR` `!` *API failed* | The request failed for another reason. Details are in StreamController's log |
+
+### Every state at a glance
+
+<img src="docs/states.png" alt="Every state of the dual-ring key: session and week views at each usage level, plus loading, retrying and error screens" width="720">
+
+Errors turn the whole key red, so they can't be mistaken for high usage, which stays on the dark background with a rust ring.
 
 ### Both-on-one-key style
 
@@ -200,7 +208,7 @@ sequenceDiagram
 ## Troubleshooting
 
 <details>
-<summary><b>Key shows <code>Run claude</code></b></summary>
+<summary><b>Key turns red: <code>LOGIN</code> · <code>run claude</code></b></summary>
 
 <br>
 
@@ -218,7 +226,7 @@ Either Claude Code isn't logged in, or your setup stores credentials somewhere e
 </details>
 
 <details>
-<summary><b>Key shows <code>API error</code></b></summary>
+<summary><b>Key turns red: <code>ERROR</code> · <code>API failed</code></b></summary>
 
 <br>
 

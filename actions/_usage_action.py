@@ -37,11 +37,28 @@ class UsageWindowAction(ActionBase):
     # ------------------------------------------------------------------ #
 
     def on_ready(self):
-        shared.set_static_icon(self)
-        self.set_top_label(text=self.tr(self.TOP_LABEL_KEY), font_size=12, **shared.LABEL_OUTLINE)
-        self.set_center_label(text=self.tr("claude-usage.label.loading"), font_size=20, **shared.LABEL_OUTLINE)
-        self.set_bottom_label(text="", font_size=11, **shared.LABEL_OUTLINE)
+        self._show_loading()
         self._start_worker()
+
+    def _show_loading(self):
+        shared.show_status_face(self, "loading", self.tr("claude-status.label.loading"), "…", "")
+
+    def _show_problem(self, error: str, kind) -> None:
+        """Status face for a failed refresh. kind: "rate", "auth" or anything else."""
+        if kind == "rate":
+            # Nothing cached yet and the API asked us to slow down: it retries
+            # on its own, so this is shown calmly rather than as an error.
+            log.warning(f"[{self.LOG_NAME}] {error}")
+            shared.show_status_face(self, "waiting", self.tr("claude-status.label.wait"), "…",
+                                    self.tr("claude-usage.label.ratelimited"))
+            return
+        log.error(f"[{self.LOG_NAME}] {error}")
+        if kind == "auth":
+            shared.show_status_face(self, "error", self.tr("claude-status.label.login"), "!",
+                                    self.tr("claude-usage.label.auth"))
+        else:
+            shared.show_status_face(self, "error", self.tr("claude-status.label.error"), "!",
+                                    self.tr("claude-usage.label.error"))
 
     def on_remove(self):
         self._stop_event.set()
@@ -117,35 +134,23 @@ class UsageWindowAction(ActionBase):
 
     def _render(self, window, error, auth):
         if error is not None:
-            shared.set_static_icon(self)
-            if auth == "rate":
-                # Nothing cached yet and the API asked us to slow down: not an
-                # error worth alarming about, it retries on its own.
-                log.warning(f"[{self.LOG_NAME}] {error}")
-                self.set_center_label(text="…", font_size=22, **shared.LABEL_OUTLINE)
-                self.set_bottom_label(text=self.tr("claude-usage.label.ratelimited"), font_size=10, **shared.LABEL_OUTLINE)
-                self.set_background_color(shared.COLOR_NONE)
-                return False
-            log.error(f"[{self.LOG_NAME}] {error}")
-            self.set_center_label(text="!", font_size=22, **shared.LABEL_OUTLINE)
-            label = self.tr("claude-usage.label.auth") if auth else self.tr("claude-usage.label.error")
-            self.set_bottom_label(text=label, font_size=10, **shared.LABEL_OUTLINE)
-            self.set_background_color(shared.COLOR_CRIT)
+            self._show_problem(error, auth)
             return False
+
+        self.set_top_label(text=self.tr(self.TOP_LABEL_KEY), font_size=12, **shared.LABEL_OUTLINE)
+        self.set_background_color(shared.COLOR_NONE)
 
         utilization = window.get("utilization")
         if utilization is None:
-            shared.set_static_icon(self)
+            self.set_media(image=shared.render_ring_image(0, shared.COLOR_OK), size=0.97)
             self.set_center_label(text="0%", font_size=20, **shared.LABEL_OUTLINE)
             self.set_bottom_label(text=self.tr(self.EMPTY_LABEL_KEY), font_size=10, **shared.LABEL_OUTLINE)
-            self.set_background_color(shared.COLOR_NONE)
             return False
 
         percent = float(utilization)
         self.set_media(
             image=shared.render_ring_image(percent, shared.color_for_percent(percent)), size=0.97
         )
-        self.set_background_color(shared.COLOR_NONE)
 
         remaining = shared.seconds_until(window.get("resets_at"))
         bottom = (

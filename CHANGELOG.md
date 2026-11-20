@@ -1,6 +1,8 @@
 # Changelog
 
 ## 2.1.0
+- Loading, retrying and error screens redrawn in the ring style on all keys. Errors turn the whole key red so they stand out from high usage.
+- Week view says "new week" instead of "idle" when nothing has been used yet.
 - Dual-ring key: pressing it switches between the session and week view, each shown in large text, with the other ring dimmed.
 - Backs off on HTTP 429 (60 s, doubling to 10 min) and keeps the last reading on disk (`~/.cache/claude-usage-official/last.json`, usage percentages only).
 - New action **Claude Usage, Both (Official)**: session and weekly limits on one key as concentric rings, laid out for 96 px Stream Deck Neo keys.

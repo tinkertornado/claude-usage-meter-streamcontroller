@@ -25,13 +25,6 @@ class ClaudeDualUsage(UsageWindowAction):
         super().__init__(*args, **kwargs)
         self._last_data = None
 
-    def on_ready(self):
-        # The key face carries its own text; StreamController's labels stay empty.
-        self.set_top_label(text="")
-        self.set_bottom_label(text="")
-        self.set_center_label(text=self.tr("claude-usage.label.loading"), font_size=20, **shared.LABEL_OUTLINE)
-        shared.set_static_icon(self)
-        self._start_worker()
 
     # ------------------------------------------------------------------ #
     # View toggle
@@ -70,9 +63,8 @@ class ClaudeDualUsage(UsageWindowAction):
     def _render_dual(self, data, error, auth):
         if error is not None:
             self._last_data = None
-            # Same error face as the single keys.
-            self.set_top_label(text=self.tr(self.TOP_LABEL_KEY), font_size=12, **shared.LABEL_OUTLINE)
-            return self._render({}, error, auth)
+            self._show_problem(error, auth)
+            return False
 
         self._last_data = data
         session = data.get("five_hour") or {}
@@ -82,7 +74,7 @@ class ClaudeDualUsage(UsageWindowAction):
 
         remaining = shared.seconds_until(window.get("resets_at"))
         if window.get("utilization") is None:
-            caption = self.tr("claude-dual.label.idle")
+            caption = self.tr("claude-dual.label.idle" if view == "session" else "claude-dual.label.newweek")
         elif remaining is not None:
             caption = shared.humanize_seconds(remaining)
         else:

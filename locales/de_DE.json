@@ -17,5 +17,10 @@
     "claude-dual.label.idle": "inaktiv",
     "claude-dual.label.session": "5 STD",
     "claude-dual.label.week": "WOCHE",
-    "claude-usage.label.ratelimited": "Neuer Versuch…"
+    "claude-usage.label.ratelimited": "neu…",
+    "claude-status.label.loading": "CLAUDE",
+    "claude-status.label.wait": "WARTEN",
+    "claude-status.label.login": "LOGIN",
+    "claude-status.label.error": "FEHLER",
+    "claude-dual.label.newweek": "neue Woche"
 }

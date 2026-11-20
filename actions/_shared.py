@@ -372,6 +372,94 @@ def color_for_percent(percent: float):
     return COLOR_OK
 
 
+# --------------------------------------------------------------------------- #
+# Status faces (loading / waiting / error) in the same ring style as the data
+# faces. Errors take over the whole key in red so they can't be mistaken for
+# a high-usage reading (which uses rust on the normal dark background).
+# --------------------------------------------------------------------------- #
+
+ERROR_RED = (226, 72, 52)
+ERROR_BG_TOP = (112, 28, 18)
+ERROR_BG_BOTTOM = (52, 12, 8)
+ERROR_TRACK = (128, 44, 32)
+ERROR_TEXT = (255, 214, 204)
+
+
+def _gradient(d, n, top, bottom):
+    for y in range(0, n, 2):
+        t = y / n
+        d.rectangle([0, y, n, y + 1], fill=tuple(int(top[i] + (bottom[i] - top[i]) * t) for i in range(3)))
+
+
+def _dashed_ring(d, box, color, width, dashes=16, fill_ratio=0.55):
+    step = 360 / dashes
+    for i in range(dashes):
+        a = -90 + i * step
+        d.arc(box, a, a + step * fill_ratio, fill=color, width=width)
+
+
+def render_status_face(kind: str, label: str, glyph: str, caption: str) -> "Image.Image":
+    """
+    kind: "loading" (grey dashes), "waiting" (orange dashes) or "error"
+    (whole key red, solid bright ring). Layout matches render_dual_ring:
+    short label, one big glyph, one big caption.
+    """
+    n = RING_CANVAS
+    img = Image.new("RGB", (n, n))
+    d = ImageDraw.Draw(img)
+    w_out, w_in = int(n * 0.075), int(n * 0.05)
+    m_out = int(n * 0.045)
+    m_in = m_out + w_out + int(n * 0.03)
+    outer = [m_out, m_out, n - m_out, n - m_out]
+    inner_box = [m_in, m_in, n - m_in, n - m_in]
+
+    if kind == "error":
+        _gradient(d, n, ERROR_BG_TOP, ERROR_BG_BOTTOM)
+        d.arc(inner_box, 0, 360, fill=ERROR_TRACK, width=w_in)
+        d.arc(outer, 0, 360, fill=ERROR_RED, width=w_out)
+        label_color, glyph_color, caption_color = ERROR_TEXT, CLAUDE_CREAM, CLAUDE_CREAM
+    else:
+        _gradient(d, n, DUAL_BG_TOP, DUAL_BG_BOTTOM)
+        d.arc(inner_box, 0, 360, fill=DUAL_TRACK, width=w_in)
+        d.arc(outer, 0, 360, fill=DUAL_TRACK, width=w_out)
+        accent = CLAUDE_ORANGE if kind == "waiting" else DUAL_MUTED
+        _dashed_ring(d, outer, accent if kind == "waiting" else (104, 101, 94), w_out, dashes=12, fill_ratio=0.4)
+        label_color, glyph_color, caption_color = accent, CLAUDE_CREAM, CLAUDE_LIGHT_GRAY
+
+    inner = n - 2 * (m_in + w_in) - n * 0.06
+    cx = n / 2
+    if label:
+        f = _fit_font(d, label, "NotoSans-Bold.ttf", int(n * 0.105), inner * 0.8)
+        d.text((cx, n * 0.31), label, font=f, fill=label_color, anchor="mm")
+    # Glyphs are drawn as shapes: font glyphs for "…" and "!" are too small
+    # and thin to read at 96 px.
+    if glyph == "…":
+        r, gap, y = n * 0.036, n * 0.115, n * 0.485
+        for i in (-1, 0, 1):
+            x = cx + i * gap
+            d.ellipse([x - r, y - r, x + r, y + r], fill=glyph_color)
+    elif glyph == "!":
+        bw = n * 0.062
+        d.rounded_rectangle([cx - bw / 2, n * 0.385, cx + bw / 2, n * 0.525], radius=bw / 2, fill=glyph_color)
+        r = bw * 0.58
+        d.ellipse([cx - r, n * 0.568 - r, cx + r, n * 0.568 + r], fill=glyph_color)
+    elif glyph:
+        f = _fit_font(d, glyph, "NotoSans-Bold.ttf", int(n * 0.25), inner)
+        d.text((cx, n * 0.50), glyph, font=f, fill=glyph_color, anchor="mm")
+    if caption:
+        f = _fit_font(d, caption, "NotoSans-Bold.ttf", int(n * 0.135), inner * 0.92)
+        d.text((cx, n * 0.68), caption, font=f, fill=caption_color, anchor="mm")
+    return img.resize((RING_OUTPUT, RING_OUTPUT), Image.LANCZOS).convert("RGBA")
+
+
+def show_status_face(action, kind: str, label: str, glyph: str, caption: str) -> None:
+    """Put a status face on the key and clear StreamController's own labels."""
+    action.set_background_color(COLOR_NONE)
+    action.set_media(image=render_status_face(kind, label, glyph, caption), size=1.0)
+    for setter in (action.set_top_label, action.set_center_label, action.set_bottom_label):
+        setter(text="")
+
+
 def set_static_icon(action, size: float = 0.55, valign: float = -0.65) -> None:
     """Falls back to the plain plugin icon when there's no percentage to draw
     a ring for (no limit configured, error, no data)."""
