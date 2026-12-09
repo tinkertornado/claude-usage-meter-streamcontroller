@@ -1,5 +1,8 @@
 # Changelog
 
+## 2.2.1
+- New store thumbnail and plugin icon in the dual-ring style, so the listing no longer looks like the upstream Claude Usage plugin.
+
 ## 2.2.0
 - Renamed to **Claude Usage Meter** (plugin ID `io_github_tinkertornado_ClaudeUsageMeter`, repo `claude-usage-meter-streamcontroller`) for the StreamController store. Action names drop "(Official)". Not affiliated with or endorsed by Anthropic.
 - Last-reading cache moved to `claude-usage-meter/last.json`.
