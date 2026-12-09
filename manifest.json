@@ -1,16 +1,16 @@
 {
-    "version": "2.1.0",
+    "version": "2.2.0",
     "thumbnail": "store/Thumbnail.png",
-    "id": "dev_local_ClaudeOfficialUsage",
-    "name": "Claude Usage (Official)",
-    "github": "https://github.com/tinkertornado/claude-usage-official-streamcontroller",
+    "id": "io_github_tinkertornado_ClaudeUsageMeter",
+    "name": "Claude Usage Meter",
+    "github": "https://github.com/tinkertornado/claude-usage-meter-streamcontroller",
     "descriptions": {
         "en_US": "Shows your Claude 5-hour session and weekly limits on Stream Deck keys, using the same official numbers as Claude Code's /usage screen. One key per limit, or both on one key as a dual ring (press to switch views).",
         "de_DE": "Zeigt dein Claude-5-Stunden-Sitzungs- und Wochenlimit auf Stream-Deck-Tasten, mit denselben offiziellen Werten wie Claude Codes /usage-Ansicht. Eine Taste pro Limit oder beide auf einer Taste als Doppelring (Dr\u00fccken wechselt die Ansicht)."
     },
     "short-descriptions": {
-        "en_US": "Official Claude usage limits",
-        "de_DE": "Offizielle Claude-Nutzungslimits"
+        "en_US": "Claude session & weekly usage limits",
+        "de_DE": "Claude-Sitzungs- und Wochenlimits"
     },
     "tags": [
         "Utility",
@@ -19,5 +19,5 @@
     "minimum-app-version": "1.5.0",
     "app-version": "1.5.0-beta",
     "description": "Shows your Claude 5-hour session and weekly limits on Stream Deck keys, using the same official numbers as Claude Code's /usage screen. One key per limit, or both on one key as a dual ring (press to switch views).",
-    "short-description": "Official Claude usage limits"
+    "short-description": "Claude session & weekly usage limits"
 }

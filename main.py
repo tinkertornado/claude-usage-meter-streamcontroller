@@ -1,5 +1,5 @@
 """
-Claude Usage (Official) - StreamController plugin
+Claude Usage Meter - StreamController plugin
 
 Written by Claude (Anthropic's AI model, via Claude Code), not by the owner of
 the repository it is published in. Fork of ENjxzlt's Claude Usage plugin
@@ -28,7 +28,7 @@ from .actions.ClaudeWeeklyUsage.ClaudeWeeklyUsage import ClaudeWeeklyUsage
 from .actions.ClaudeDualUsage.ClaudeDualUsage import ClaudeDualUsage
 
 
-class ClaudeOfficialUsagePlugin(PluginBase):
+class ClaudeUsageMeterPlugin(PluginBase):
     def __init__(self):
         super().__init__()
 
@@ -77,7 +77,7 @@ class ClaudeOfficialUsagePlugin(PluginBase):
 
         self.register(
             plugin_name=self.lm.get("plugin.name"),
-            github_repo="https://github.com/tinkertornado/claude-usage-official-streamcontroller",
-            plugin_version="2.1.0",
+            github_repo="https://github.com/tinkertornado/claude-usage-meter-streamcontroller",
+            plugin_version="2.2.0",
             app_version="1.5.0-beta",
         )

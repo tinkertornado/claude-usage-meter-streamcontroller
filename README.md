@@ -1,6 +1,6 @@
 <div align="center">
 
-# Claude Usage (Official)
+# Claude Usage Meter
 
 **Your real Claude session and weekly limits, live on a Stream Deck key.**
 
@@ -25,6 +25,8 @@ A [StreamController](https://streamcontroller.core447.com/) plugin that shows th
 > working in Claude Code), not by the owner of this repository. The owner asked for it and
 > published it. The code changes, the fork, and this documentation were produced by Claude.
 > Review it as you would any third-party code.
+>
+> **Not affiliated with or endorsed by Anthropic.** "Claude" is a trademark of Anthropic; this plugin only reads your own account's usage figures.
 >
 > It is a fork of [**ENjxzlt/Claude-Code-Usage-Streamcontroller**](https://github.com/ENjxzlt/Claude-Code-Usage-Streamcontroller)
 > (GPL-3.0). The ring design, colors, and plugin scaffolding come from that project.
@@ -57,7 +59,7 @@ The upstream plugin *estimates* usage with [`ccusage`](https://github.com/ryoppi
 
 ## Features
 
-- 🎯 **Official numbers.** Same source as Claude Code's `/usage` and claude.ai → *Settings → Usage*.
+- 🎯 **Anthropic's own numbers.** Same source as Claude Code's `/usage` and claude.ai → *Settings → Usage*.
 - ⏱️ **Three key styles:** the **5-hour session** limit and the **weekly** limit on separate keys, each with a live countdown to reset, or **both on one key** as concentric rings.
 - 🟢🟠🔴 **Color-coded ring:** green below 70%, orange from 70%, rust from 90%, plus an outer ring past 100%.
 - 🔁 **Light on the API.** All keys share one cached request, and a manual refresh (key press) is throttled.
@@ -79,15 +81,22 @@ The upstream plugin *estimates* usage with [`ccusage`](https://github.com/ryoppi
 
 ## Installation
 
-### Option A: clone and link *(recommended, easy updates)*
+### From the StreamController store *(easiest)*
+
+Open StreamController → **Store** → **Plugins**, search for **Claude Usage Meter**, and install. Updates arrive through the store.
+
+> [!NOTE]
+> The store listing is pending review. Until it's merged, use one of the options below.
+
+### Option A: clone and link *(for development)*
 
 ```bash
-git clone https://github.com/tinkertornado/claude-usage-official-streamcontroller.git
-cd claude-usage-official-streamcontroller
+git clone https://github.com/tinkertornado/claude-usage-meter-streamcontroller.git
+cd claude-usage-meter-streamcontroller
 ./install.sh
 ```
 
-`install.sh` finds your StreamController data directory and symlinks this folder into its `plugins/` directory as `dev_local_ClaudeOfficialUsage`:
+`install.sh` finds your StreamController data directory and symlinks this folder into its `plugins/` directory as `io_github_tinkertornado_ClaudeUsageMeter`:
 
 | Install type | Data directory |
 |---|---|
@@ -103,23 +112,23 @@ Update later with `git pull`. Your key settings are stored separately and are ke
 
 ```bash
 # Flatpak
-git clone https://github.com/tinkertornado/claude-usage-official-streamcontroller.git \
-  ~/.var/app/com.core447.StreamController/data/plugins/dev_local_ClaudeOfficialUsage
+git clone https://github.com/tinkertornado/claude-usage-meter-streamcontroller.git \
+  ~/.var/app/com.core447.StreamController/data/plugins/io_github_tinkertornado_ClaudeUsageMeter
 
 # Native
-git clone https://github.com/tinkertornado/claude-usage-official-streamcontroller.git \
-  ~/.local/share/StreamController/plugins/dev_local_ClaudeOfficialUsage
+git clone https://github.com/tinkertornado/claude-usage-meter-streamcontroller.git \
+  ~/.local/share/StreamController/plugins/io_github_tinkertornado_ClaudeUsageMeter
 ```
 
 ### Then
 
 1. **Fully restart StreamController.** If it runs in the background, quit it from the tray, or run `flatpak kill com.core447.StreamController`.
-2. In the action list, open **Claude Usage (Official)** and drag onto keys:
-   - **Claude Session (Official)**: the 5-hour limit
-   - **Claude Weekly (Official)**: the 7-day limit (all models)
-   - **Claude Usage, Both (Official)**: both limits on one key (outer ring = session, inner ring = week)
+2. In the action list, open **Claude Usage Meter** and drag onto keys:
+   - **Claude Session**: the 5-hour limit
+   - **Claude Weekly**: the 7-day limit (all models)
+   - **Claude Usage, Both**: both limits on one key (outer ring = session, inner ring = week)
 
-This plugin isn't in the StreamController store, so store updates never overwrite it. It can also be installed alongside the upstream *Claude Usage* plugin, since the IDs and names differ.
+It can be installed alongside the upstream *Claude Usage* plugin, since the IDs and names differ.
 
 <details>
 <summary><b>Migrating existing keys from the upstream plugin</b></summary>
@@ -129,7 +138,7 @@ This plugin isn't in the StreamController store, so store updates never overwrit
 Either delete the old keys and add the new actions, or, **with StreamController fully closed**, edit your page file (`<data dir>/pages/<Page>.json`). Back it up first, then replace:
 
 ```
-dev_enjxz_ClaudeUsage::   →   dev_local_ClaudeOfficialUsage::
+dev_enjxz_ClaudeUsage::   →   io_github_tinkertornado_ClaudeUsageMeter::
 ```
 
 The old `command`, `token_limit`, `start_of_week` and `show_cost` settings are ignored and can be removed.
@@ -205,7 +214,7 @@ sequenceDiagram
 > [!NOTE]
 > The plugin **never refreshes the OAuth token itself**. Refreshing would rotate the refresh token Claude Code depends on and could log Claude Code out. Claude Code renews the token whenever you use it.
 
-**Privacy:** the token is read locally and sent only to `api.anthropic.com`. It is never logged, stored, or sent anywhere else. The last good reading (usage percentages and reset times only, no token) is saved to `~/.cache/claude-usage-official/last.json` so keys can show it after a restart.
+**Privacy:** the token is read locally and sent only to `api.anthropic.com`. It is never logged, stored, or sent anywhere else. The last good reading (usage percentages and reset times only, no token) is saved to `~/.cache/claude-usage-meter/last.json` so keys can show it after a restart.
 
 ## Troubleshooting
 
@@ -317,5 +326,5 @@ Then register it in `main.py` with another `ActionHolder`, the same way the two 
 [GPL-3.0](LICENSE), the same as the upstream project. The bundled Noto Sans fonts are © The Noto Project Authors, licensed under the [SIL Open Font License 1.1](assets/fonts/OFL.txt).
 
 <div align="center">
-<sub>Original plugin by <a href="https://github.com/ENjxzlt">ENjxzlt</a> · Official-usage fork written by Claude (Anthropic)</sub>
+<sub>Original plugin by <a href="https://github.com/ENjxzlt">ENjxzlt</a> · Claude Usage Meter fork written by Claude (Anthropic)</sub>
 </div>

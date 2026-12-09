@@ -1,10 +1,23 @@
 {
     "generic": {
-        "copyright": "ENjxzlt",
-        "original-url": "",
+        "copyright": "Original plugin (c) ENjxzlt; Claude Usage Meter changes written by Claude (Anthropic AI model), published by tinkertornado",
+        "original-url": "https://github.com/ENjxzlt/Claude-Code-Usage-Streamcontroller",
         "license": "GPL-3.0",
         "license-url": "https://www.gnu.org/licenses/gpl-3.0.txt",
-        "description": "",
-        "license-description": "Plugin icon and thumbnail were generated for this project."
+        "description": "Fork of ENjxzlt's Claude Usage plugin. Reads Anthropic's own usage figures (/api/oauth/usage) instead of ccusage estimates, adds a dual-ring key and redesigned status screens. Not affiliated with or endorsed by Anthropic."
+    },
+    "assets/fonts/NotoSans-Bold.ttf": {
+        "copyright": "Copyright 2022 The Noto Project Authors",
+        "original-url": "https://github.com/notofonts/latin-greek-cyrillic",
+        "license": "OFL-1.1",
+        "license-url": "https://openfontlicense.org",
+        "description": ""
+    },
+    "assets/fonts/NotoSans-Medium.ttf": {
+        "copyright": "Copyright 2022 The Noto Project Authors",
+        "original-url": "https://github.com/notofonts/latin-greek-cyrillic",
+        "license": "OFL-1.1",
+        "license-url": "https://openfontlicense.org",
+        "description": ""
     }
 }

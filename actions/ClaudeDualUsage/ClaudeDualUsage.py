@@ -3,7 +3,7 @@ Dual-ring key: outer ring = 5-hour session, inner ring = weekly limit.
 Pressing the key toggles which limit the center shows (in large text); the
 choice is saved per key. Data refreshes on the normal timer.
 
-Written by Claude (Anthropic AI model) as part of the Claude Usage (Official) fork.
+Written by Claude (Anthropic AI model) as part of the Claude Usage Meter fork.
 """
 
 import threading

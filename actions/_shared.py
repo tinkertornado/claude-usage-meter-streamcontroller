@@ -1,5 +1,5 @@
 """
-Shared constants and helpers for the Claude Usage (Official) actions: the
+Shared constants and helpers for the Claude Usage Meter actions: the
 progress-ring drawing, brand colors, and the official usage API client.
 """
 
@@ -222,7 +222,7 @@ BACKOFF_MAX_SECONDS = 600
 # straight away instead of an error. Contains usage percentages only - no token.
 DISK_CACHE_PATH = os.path.join(
     os.environ.get("XDG_CACHE_HOME") or os.path.expanduser("~/.cache"),
-    "claude-usage-official", "last.json",
+    "claude-usage-meter", "last.json",
 )
 
 

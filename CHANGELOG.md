@@ -1,11 +1,17 @@
 # Changelog
 
+## 2.2.0
+- Renamed to **Claude Usage Meter** (plugin ID `io_github_tinkertornado_ClaudeUsageMeter`, repo `claude-usage-meter-streamcontroller`) for the StreamController store. Action names drop "(Official)". Not affiliated with or endorsed by Anthropic.
+- Last-reading cache moved to `claude-usage-meter/last.json`.
+- attribution.json filled in for the store (upstream credit, Noto Sans fonts).
+- Existing keys must be re-pointed: replace `dev_local_ClaudeOfficialUsage::` with `io_github_tinkertornado_ClaudeUsageMeter::` in your page files, or re-add the actions.
+
 ## 2.1.0
 - Loading, retrying and error screens redrawn in the ring style on all keys. Errors turn the whole key red so they stand out from high usage.
 - Week view says "new week" instead of "idle" when nothing has been used yet.
 - Dual-ring key: pressing it switches between the session and week view, each shown in large text, with the other ring dimmed.
-- Backs off on HTTP 429 (60 s, doubling to 10 min) and keeps the last reading on disk (`~/.cache/claude-usage-official/last.json`, usage percentages only).
-- New action **Claude Usage, Both (Official)**: session and weekly limits on one key as concentric rings, laid out for 96 px Stream Deck Neo keys.
+- Backs off on HTTP 429 (60 s, doubling to 10 min) and keeps the last reading on disk (`~/.cache/claude-usage-meter/last.json`, usage percentages only).
+- New action **Claude Usage, Both**: session and weekly limits on one key as concentric rings, laid out for 96 px Stream Deck Neo keys.
 - Bundled Noto Sans (SIL OFL 1.1) so the key text renders the same everywhere.
 
 ## 2.0.0 (fork, written by Claude)

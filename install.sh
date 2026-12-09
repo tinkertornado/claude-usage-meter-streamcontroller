@@ -7,7 +7,7 @@
 set -euo pipefail
 
 SRC_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-PLUGIN_ID="dev_local_ClaudeOfficialUsage"
+PLUGIN_ID="io_github_tinkertornado_ClaudeUsageMeter"
 
 FLATPAK_DATA_DIR="$HOME/.var/app/com.core447.StreamController/data"
 NATIVE_DATA_DIR="$HOME/.local/share/StreamController"
@@ -36,4 +36,4 @@ fi
 ln -sfn "$SRC_DIR" "$DEST"
 echo "Linked $SRC_DIR"
 echo "    -> $DEST"
-echo "Restart StreamController, then add the Claude Session / Weekly / Both (Official) actions to keys."
+echo "Restart StreamController, then add the Claude Session / Weekly / Both actions to keys."
