@@ -12,9 +12,9 @@ A [StreamController](https://streamcontroller.core447.com/) plugin that shows th
 [![Python](https://img.shields.io/badge/python-3.10%2B-3776AB?logo=python&logoColor=white)](#project-layout)
 [![Written by Claude](https://img.shields.io/badge/written%20by-Claude-d97757)](#authorship)
 
-<img src="docs/preview.png" alt="Three Stream Deck keys: Claude session at 76% with 1h 37m left, Claude Week at 40% with 3d 10h left, and Claude session at 94% with 22m left" width="720">
+<img src="docs/preview.png" alt="Three dual-ring Stream Deck keys: session view at 76% with 1h 37m left, week view at 43% with 3d 10h left, and session view near the limit at 94% with 22m left" width="720">
 
-<sub>Preview drawn with the plugin's own ring renderer: session (orange, ≥70%), weekly (green), and session near its limit (rust, ≥90%).</sub>
+<sub>Drawn with the plugin's own renderer. Outer ring = 5-hour session, inner ring = week; press the key to switch which one the numbers show. Colors: green, orange from 70%, rust from 90%.</sub>
 
 </div>
 
